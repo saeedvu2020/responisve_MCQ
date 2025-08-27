@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Quiz Application</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+        }
+        
+        .header {
+            padding: 25px;
+            background: #4a6fa5;
+            color: white;
+            text-align: center;
+        }
+        
+        .body-content {
+            padding: 25px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #4a6fa5;
+            outline: none;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #4caf50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-count {
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .options-container {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            display: block;
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: #f5f7fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background-color: #e9ecf1;
+            border-color: #b8c2cc;
+        }
+        
+        .option.selected {
+            background-color: #d1ecf1;
+            border-color: #0c5460;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .feedback {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background-color: #3a5a80;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .results-container {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .user-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .user-info h3 {
+            margin-bottom: 15px;
+            color: #4a6fa5;
+            text-align: center;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            width: 120px;
+            color: #555;
+        }
+        
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+        
+        .score-text {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .score-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #4a6fa5;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #e63946;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 600px) {
+            .body-content {
+                padding: 15px;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 12px;
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+            }
+            
+            .info-row {
+                flex-direction: column;
+                margin-bottom: 15px;
+            }
+            
+            .info-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Student Quiz Application</h1>
+        </div>
+        
+        <div class="body-content">
+            <!-- User Information Screen -->
+            <div id="user-info-screen" class="screen active">
+                <h2 style="text-align: center; margin-bottom: 25px; color: #4a6fa5;">Enter Your Information</h2>
+                
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="class">Class</label>
+                    <input type="text" id="class" placeholder="Enter your class">
+                </div>
+                
+                <div class="form-group">
+                    <label for="roll-number">Roll Number</label>
+                    <input type="text" id="roll-number" placeholder="Enter your roll number">
+                </div>
+                
+                <button id="start-quiz" class="btn-primary" style="width: 100%;">Start Quiz</button>
+            </div>
+            
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="screen">
+                <div class="timer" id="timer">Time left: 15s</div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+                
+                <div class="question-count" id="question-count">Question 1 of 10</div>
+                
+                <div class="question-text" id="question-text"></div>
+                
+                <div class="options-container" id="options-container"></div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="controls">
+                    <button id="restart-btn" class="btn-secondary" style="visibility: hidden;">Restart Quiz</button>
+                    <button id="next-btn" class="btn-primary">Next Question</button>
+                </div>
+            </div>
+            
+            <!-- Results Screen -->
+            <div id="results-screen" class="screen">
+                <h2 style="text-align: center; margin-bottom: 25px; color: #4a6fa5;">Quiz Results</h2>
+                
+                <div class="user-info">
+                    <h3>Student Information</h3>
+                    <div class="info-row">
+                        <div class="info-label">Name:</div>
+                        <div class="info-value" id="result-name"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Class:</div>
+                        <div class="info-value" id="result-class"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Roll Number:</div>
+                        <div class="info-value" id="result-roll"></div>
+                    </div>
+                </div>
+                
+                <div class="score-text">Your Score:</div>
+                <div class="score-value" id="score-value">0/10</div>
+                <div class="message" id="message">Well done!</div>
+                
+                <button id="restart-btn-2" class="btn-primary">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions array
+        const questions = [
+            {
+                question: "What is the capital of France?",
+                options: ["London", "Berlin", "Paris", "Madrid"],
+                answer: 2
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                answer: 1
+            },
+            {
+                question: "What is the largest mammal in the world?",
+                options: ["Elephant", "Blue Whale", "Giraffe", "Hippopotamus"],
+                answer: 1
+            },
+            {
+                question: "Who painted the Mona Lisa?",
+                options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                answer: 2
+            },
+            {
+                question: "What is the chemical symbol for gold?",
+                options: ["Go", "Gd", "Au", "Ag"],
+                answer: 2
+            },
+            {
+                question: "Which is the longest river in the world?",
+                options: ["Amazon", "Nile", "Mississippi", "Yangtze"],
+                answer: 1
+            },
+            {
+                question: "What is the largest organ in the human body?",
+                options: ["Liver", "Heart", "Skin", "Lungs"],
+                answer: 2
+            },
+            {
+                question: "Who wrote 'Romeo and Juliet'?",
+                options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"],
+                answer: 1
+            },
+            {
+                question: "What is the smallest country in the world?",
+                options: ["Monaco", "Maldives", "Vatican City", "San Marino"],
+                answer: 2
+            },
+            {
+                question: "Which element has the chemical symbol 'O'?",
+                options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
+                answer: 1
+            }
+        ];
+
+        // DOM elements
+        const userInfoScreen = document.getElementById('user-info-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionCountElement = document.getElementById('question-count');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const restartButton2 = document.getElementById('restart-btn-2');
+        const scoreValueElement = document.getElementById('score-value');
+        const messageElement = document.getElementById('message');
+        const progressElement = document.getElementById('progress');
+        const timerElement = document.getElementById('timer');
+        const startQuizButton = document.getElementById('start-quiz');
+        const resultNameElement = document.getElementById('result-name');
+        const resultClassElement = document.getElementById('result-class');
+        const resultRollElement = document.getElementById('result-roll');
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let timeLeft = 15;
+        let timerInterval = null;
+        let userName = "";
+        let userClass = "";
+        let userRollNumber = "";
+
+        // Initialize the quiz
+        function initQuiz() {
+            // Event listeners
+            startQuizButton.addEventListener('click', startQuiz);
+            nextButton.addEventListener('click', nextQuestion);
+            restartButton.addEventListener('click', restartQuiz);
+            restartButton2.addEventListener('click', restartQuiz);
+        }
+
+        // Start the quiz after collecting user info
+        function startQuiz() {
+            userName = document.getElementById('name').value.trim();
+            userClass = document.getElementById('class').value.trim();
+            userRollNumber = document.getElementById('roll-number').value.trim();
+            
+            // Validate inputs
+            if (!userName || !userClass || !userRollNumber) {
+                alert("Please fill in all fields before starting the quiz.");
+                return;
+            }
+            
+            // Switch to quiz screen
+            userInfoScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            
+            // Load the first question
+            loadQuestion();
+            
+            // Start the timer for the first question
+            startTimer();
+        }
+
+        // Load current question
+        function loadQuestion() {
+            // Reset selected option and enable all options
+            selectedOption = null;
+            
+            // Update progress
+            const progressPercentage = ((currentQuestionIndex) / questions.length) * 100;
+            progressElement.style.width = `${progressPercentage}%`;
+            
+            // Update question count
+            questionCountElement.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            
+            // Set question text
+            questionTextElement.textContent = questions[currentQuestionIndex].question;
+            
+            // Clear options container
+            optionsContainer.innerHTML = '';
+            
+            // Create option elements
+            questions[currentQuestionIndex].options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => selectOption(optionElement));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Reset feedback and buttons
+            feedbackElement.className = 'feedback';
+            feedbackElement.textContent = '';
+            nextButton.disabled = true;
+            
+            // Reset and start timer
+            resetTimer();
+            startTimer();
+        }
+
+        // Select an option
+        function selectOption(optionElement) {
+            // If already selected, do nothing
+            if (selectedOption !== null) return;
+            
+            // Clear previous selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Mark selected option
+            optionElement.classList.add('selected');
+            selectedOption = parseInt(optionElement.dataset.index);
+            
+            // Check answer
+            const correct = checkAnswer(selectedOption);
+            
+            // Show feedback
+            showFeedback(correct);
+            
+            // Enable Next button
+            nextButton.disabled = false;
+            
+            // Stop the timer
+            clearInterval(timerInterval);
+        }
+
+        // Check if answer is correct
+        function checkAnswer(selectedIndex) {
+            return selectedIndex === questions[currentQuestionIndex].answer;
+        }
+
+        // Show feedback
+        function showFeedback(isCorrect) {
+            if (isCorrect) {
+                feedbackElement.textContent = '✅ Well done!';
+                feedbackElement.classList.add('correct');
+                score++;
+            } else {
+                feedbackElement.textContent = `❌ Wrong! The correct answer is "${questions[currentQuestionIndex].options[questions[currentQuestionIndex].answer]}"`;
+                feedbackElement.classList.add('incorrect');
+            }
+            
+            // Highlight correct and incorrect answers
+            document.querySelectorAll('.option').forEach(option => {
+                const optionIndex = parseInt(option.dataset.index);
+                if (optionIndex === questions[currentQuestionIndex].answer) {
+                    option.classList.add('correct');
+                } else if (optionIndex === selectedOption && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+        }
+
+        // Move to next question
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show results
+        function showResults() {
+            quizScreen.classList.remove('active');
+            resultsScreen.classList.add('active');
+            
+            // Display user information
+            resultNameElement.textContent = userName;
+            resultClassElement.textContent = userClass;
+            resultRollElement.textContent = userRollNumber;
+            
+            // Calculate score percentage
+            const percentage = (score / questions.length) * 100;
+            
+            // Set score value
+            scoreValueElement.textContent = `${score}/${questions.length}`;
+            
+            // Set message based on score
+            if (percentage >= 80) {
+                messageElement.textContent = 'Excellent!';
+            } else if (percentage >= 60) {
+                messageElement.textContent = 'Good job!';
+            } else if (percentage >= 40) {
+                messageElement.textContent = 'Not bad!';
+            } else {
+                messageElement.textContent = 'Try again!';
+            }
+            
+            // Hide the timer
+            timerElement.style.display = 'none';
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOption = null;
+            
+            resultsScreen.classList.remove('active');
+            userInfoScreen.classList.add('active');
+            timerElement.style.display = 'block';
+            
+            // Clear input fields
+            document.getElementById('name').value = '';
+            document.getElementById('class').value = '';
+            document.getElementById('roll-number').value = '';
+        }
+
+        // Timer functions
+        function startTimer() {
+            timeLeft = 15;
+            timerElement.textContent = `Time left: ${timeLeft}s`;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = `Time left: ${timeLeft}s`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Automatically move to next question if time runs out
+                    if (selectedOption === null) {
+                        showFeedback(false);
+                        nextButton.disabled = false;
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 15;
+            timerElement.textContent = `Time left: ${timeLeft}s`;
+        }
+
+        // Initialize the quiz when the page loads
+        window.addEventListener('load', initQuiz);
+    </script>
+</body>
+</html>
